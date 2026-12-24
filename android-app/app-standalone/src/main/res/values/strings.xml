@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">OneLine Standalone</string>
+    <string name="app_name">OneLine Pro</string>
     <style name="Theme.OneLine" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#FAF9F4</item>
         <item name="android:windowLightStatusBar">true</item>

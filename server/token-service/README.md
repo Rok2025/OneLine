@@ -1,4 +1,4 @@
-# OneLine Standalone 临时凭证服务
+# OneLine Pro 临时凭证服务
 
 单设备版本对外只提供 `POST /oneline/v1/secret`。手机用独立的设备授权码通过 HTTPS 请求，正文为 `{}`。服务端只向 [OpenAI Realtime client secrets](https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create/) 请求临时凭证。录音与练习结果不经过此服务。
 

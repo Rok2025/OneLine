@@ -14,12 +14,12 @@
 
 | 应用 | 适合谁 | 如何安装 |
 | --- | --- | --- |
-| **OneLine Standalone 0.2.0** · 蓝色图标 | 想直接在手机上练习，或需要切换多种连接方式 | 目前请[从源码构建](#从源码安装与验证)测试版，尚未发布 0.2.0 APK |
+| **OneLine Pro 0.2.0** · 蓝色图标 | 想直接在手机上练习，或需要切换多种连接方式 | 目前请[从源码构建](#从源码安装与验证)测试版，尚未发布 0.2.0 APK |
 | **OneLine 0.1.0** · 绿色图标 | 已在使用 Mac 服务，或希望将 OneLine 设为默认桌面 | 从 [v0.1.0 预发布页](https://github.com/Rok2025/OneLine/releases/tag/v0.1.0) 下载 APK 和 Mac 配置说明 |
 
-两个版本都需要 Android 8.0 及以上。Standalone 的包名是 `cn.rok.oneline.standalone`，原版是 `cn.rok.oneline`。两者可并装，手机端不会自动迁移配置和历史。安装 Standalone 无需卸载原版，也不会改变系统默认桌面。
+两个版本都需要 Android 8.0 及以上。OneLine Pro 的包名是 `cn.rok.oneline.standalone`，原版是 `cn.rok.oneline`。两者可并装，手机端不会自动迁移配置和历史。安装 OneLine Pro 无需卸载原版，也不会改变系统默认桌面。
 
-## Standalone 快速上手
+## OneLine Pro 快速上手
 
 一个 APK 包含三种模式。打开「连接设置」，任选一种，点「保存并使用」。
 
@@ -40,11 +40,11 @@
 - 手机直连需能访问 OpenAI Realtime API，麦克风需支持 24 kHz 录音。应用不提供 API 额度，调用可能产生费用。
 - 各模式独立保存配置。原地址不变时，凭证栏留空可沿用已存值。更换地址需要重新填写。HTTPS 服务的设备令牌至少 24 位，不要把 OpenAI 密钥填入设备令牌栏。
 - 手机使用 Android Keystore 保护本机凭证，应用使用时仍会接触密钥明文。手填密钥只建议用于自己的测试设备。按 [OpenAI 密钥安全建议](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)，向其他人提供服务时请用服务器授权。临时凭证只在内存缓存，有效期剩余不超过 60 秒时在下次建连前刷新。
-- 三种模式均将练习文字保存在 Standalone 本机数据库。Mac 模式也会在 Mac 留存文字。清除应用数据或卸载会删除本机配置与历史。调试包和发布包可能使用不同签名，替换前先检查需要保留的数据。
+- 三种模式均将练习文字保存在 OneLine Pro 本机数据库。Mac 模式也会在 Mac 留存文字。清除应用数据或卸载会删除本机配置与历史。调试包和发布包可能使用不同签名，替换前先检查需要保留的数据。
 
 ## 从源码安装与验证
 
-准备 JDK 17、Android SDK 35，并在 `android-app/local.properties` 配置 `sdk.dir` 或设置 `ANDROID_HOME`。从仓库根目录执行以下命令构建 Standalone 并运行本地测试。
+准备 JDK 17、Android SDK 35，并在 `android-app/local.properties` 配置 `sdk.dir` 或设置 `ANDROID_HOME`。从仓库根目录执行以下命令构建 OneLine Pro 并运行本地测试。
 
 ```sh
 cd android-app
@@ -63,7 +63,7 @@ adb install -r app-standalone/build/outputs/apk/debug/app-standalone-debug.apk
 
 ## Mac 中转配置
 
-原版和 Standalone 的 Mac 模式共用 OneLineServer。只用手机直连或服务器授权时可跳过本节。
+原版和 OneLine Pro 的 Mac 模式共用 OneLineServer。只用手机直连或服务器授权时可跳过本节。
 
 在 Mac 安装 `uv` 和 FFmpeg，将自己的 OpenAI API 密钥单独保存在 `~/.config/oneline/openai-api-key`（权限 `600`），不要写入项目目录。建议同时在 `~/.config/oneline/device-token` 保存独立的随机设备令牌（至少 24 个可见 ASCII 字符，权限 `600`）。未配置令牌时，Mac 服务默认不校验设备身份。
 
@@ -101,7 +101,7 @@ Mac 使用 FFmpeg 将录音转换为 24 kHz 单声道 PCM16，每句独立建立
 
 | 目录 | 内容 |
 | --- | --- |
-| [android-app/app-standalone](android-app/app-standalone) | Standalone 三模式应用及测试 |
+| [android-app/app-standalone](android-app/app-standalone) | OneLine Pro 三模式应用及测试 |
 | [android-app/app](android-app/app) | 原版安卓客户端，使用 Mac 中转 |
 | [server/worker](server/worker) | Mac 上的 OneLineServer |
 | [server/menu-bar](server/menu-bar) | Mac 菜单栏控制工具 |

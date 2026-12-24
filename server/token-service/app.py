@@ -1,4 +1,4 @@
-"""OneLine Standalone single-device issuer. Run one worker behind HTTPS."""
+"""OneLine Pro single-device issuer. Run one worker behind HTTPS."""
 import asyncio
 import hmac
 import os
