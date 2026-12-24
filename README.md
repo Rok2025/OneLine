@@ -5,7 +5,35 @@
 
 OneLine 是一个安卓口语练习工具。把平时想说的一句话说出来，手机给出一句符合语境的日常美语，自动读给你听。练习材料来自自己当下想表达的事。
 
-## 已确定
+## OneLine Standalone 三模式测试版
+
+新版 `cn.rok.oneline.standalone` 与旧版 `cn.rok.oneline` 可并装。新版图标为蓝色，不声明 HOME，不替换旧版桌面。旧版设置不会自动迁移。以下步骤适用于新版，后面旧版说明仍适用于原来的 Mac 客户端。
+
+1. 使用原有 Android SDK 35、JDK 17，在 `android-app` 目录构建并验证。
+
+   ```sh
+   ./gradlew :app:assembleDebug :app-standalone:assembleDebug :app-standalone:testDebugUnitTest :app-standalone:lintDebug
+   ```
+
+2. 在自己的测试设备安装 `app-standalone/build/outputs/apk/debug/app-standalone-debug.apk`，打开「OneLine Standalone → 连接设置」，选择模式并点「保存并使用」。首次录音需授权麦克风。
+
+| 模式 | 填写内容 | 练习路径 |
+| --- | --- | --- |
+| Mac 中转 | 原有 Mac 服务地址和设备令牌 | 继续向 Mac 提交 M4A，保留健康检查、接收回执和 Mac 文字记录。调试版仅在可信局域网使用 HTTP |
+| API Key 直连 | 自己的 OpenAI 项目 API Key | 手机录制 24 kHz 单声道 PCM16，经 WebSocket 直接发往 OpenAI |
+| 服务器授权 | HTTPS 授权站点和设备授权码 | 手机从[单接口服务](server/token-service/README.md)获取临时凭证后直连 OpenAI，授权站点收不到录音 |
+
+3. 首页可点「测试连接」。Mac 只检查服务是否可达。其余两种模式会实际连接 OpenAI，确认会话配置成功后断开，不提交语音。按住说一句、松手发送，核对原句、推荐句、自动播放和重听。手机直连要求设备可访问 OpenAI 且麦克风支持 24 kHz。
+4. 三种模式独立保存配置。同一地址下凭证留空会沿用已保存的值，换地址请重填。切换会清空待重试录音、上次重听缓存和临时凭证。不会自动切换到另一路径。仅在发送语音前的临时凭证认证失败时自动换证一次。
+5. 新版三个模式均把成功的文字结果保存在应用私有 SQLite 中，「历史」展示最近 50 句。Mac 模式还沿用旧版 Mac 存储。卸载新版将删除手机上的新版配置和历史，请先确认不再需要。
+
+长期凭证通过 Android Keystore 中的 AES 密钥加密保存。应用执行时仍可接触明文，[OpenAI 建议](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)长期密钥保留在后端。手填模式供自行承担风险的个人测试，分发时优先选择服务器授权。临时凭证只在内存缓存，剩余不足 60 秒时下次连接再获取。
+
+本地测试模拟了 Mac、授权接口和 OpenAI WebSocket。正式使用前请真机核验三种模式、两种凭证、录音播放、切换、断网重试、重启后数据读取，以及旧版默认桌面是否保持原状。
+
+## 旧版 OneLine
+
+### 已确定
 
 - **项目与安卓应用名称**：OneLine。
 - **RokDeck 侧栏显示名**：一句英语教练 · OneLine。

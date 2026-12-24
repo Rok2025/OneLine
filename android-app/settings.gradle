@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = 'OneLine'
 include ':app'
+include ':app-standalone'
