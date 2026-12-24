@@ -1,0 +1,40 @@
+.DS_Store
+.gradle/
+build/
+local.properties
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.private.*
+openai-api-key
+
+# Local credentials, signing material and IDE settings
+device-token
+.envrc
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+keystore.properties
+key.properties
+.idea/
+
+# Local history, recordings and generated packages
+*.sqlite*
+*.db
+*.db-*
+*.log
+*.m4a
+*.wav
+*.aac
+*.mp3
+*.ogg
+*.apk
+*.aab
+
+# Design mockup contains embedded audio
+/design/mac-menu-preview.html

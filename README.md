@@ -8,15 +8,47 @@ OneLine 是一个安卓口语练习工具。把平时想说的一句话说出来
 ## 已确定
 
 - **项目与安卓应用名称**：OneLine。
+- **RokDeck 侧栏显示名**：一句英语教练 · OneLine。
 - **后端名称**：OneLineServer。
 - **开发平台**：Android。
 - **核心体验**：一次一句，中文和英文共用同一个麦克风按钮。
 - **设备形态**：先做普通安卓 App，跑通后让同一个 APK 也能作为默认桌面（Launcher），解锁后直接看到练习入口。
 
+## 启动 Wi-Fi 调试版
+
+在 Mac 安装 `uv` 和 FFmpeg，将自己的 OpenAI API 密钥单独保存在 `~/.config/oneline/openai-api-key`（权限 `600`），不要写入项目目录。从项目根目录进入 `server/worker/`，将示例地址换成 Mac 在测试网络上的局域网 IP，再启动服务。
+
+```sh
+cd server/worker
+uv sync --locked
+uv run --locked uvicorn oneline.app:app --host 192.168.1.10 --port 8788
+```
+
+调试版通过 HTTP 将录音发往 Mac，请仅在可信网络中使用。Mac 会把录音发送给 OpenAI Realtime，并在本机保存转写和推荐表达。
+
+安卓使用 JDK 17 和已安装的 Android SDK（API 35）。可在 `android-app/local.properties` 配置 `sdk.dir`，或设置 `ANDROID_HOME`。从项目根目录构建调试 APK。
+
+```sh
+cd android-app
+./gradlew :app:assembleDebug
+```
+
+调试包位于 `android-app/app/build/outputs/apk/debug/app-debug.apk`。安装后在「连接设置」填入 Mac 服务地址，例如 `http://192.168.1.10:8788`。Mac 需保持唤醒。进入首页或保存连接设置时，App 会检测 OneLine 服务，停留在前台期间每隔 15 秒复查。通过 WireGuard 远程使用时，可以直接看首页顶部的提示。连接失败时可点「重新检测」。
+
+### Mac 菜单栏
+
+在 RokDeck 的「手机与 Mac」分组选择「一句英语教练 · OneLine」，可打开 OneLine 的 Mac 菜单栏工具。
+
+打开 `~/Applications/OneLineServer.app` 后，点击顶部菜单栏里的「OneLine」和引号气泡。运行时气泡显示实心，停止时显示空心，颜色由 macOS 随菜单栏外观调整。菜单显示当前状态和连接地址，可启动、停止后端，复制地址或打开运行日志。菜单会识别从终端启动的 OneLineServer，由菜单启动的进程可通过菜单停止。
+
+构建入口是 `./server/menu-bar/build.sh`，产物位于 `server/menu-bar/build/OneLineServer.app`。启动时读取同一项目下 `server/worker` 的 Python 环境，运行日志记在 `~/Library/Logs/OneLine/server.log`。打开图标后由菜单中的「启动后端」控制服务启动。退出菜单栏工具时会停止它启动的后端。
+
+在菜单中点「查看语音记录」，即可通过同一台 Mac 上的 WhyWhy 设置服务查看和搜索 OneLine 的转写原句与推荐说法，也可以逐条删除。记录保存在 `~/Library/Application Support/Voice History/oneline.sqlite3`。
+
 ## 手机上的一次练习
 
 1. **按住说，松开发送。** 说中文或英文，无需手动切换模式。
-2. **看转写、听表达。** 屏幕显示「听到的原句」和「推荐说法」，手机自动播报推荐的英文。转写听错时，可以改原句并重新获取反馈。
+2. **看转写、听表达。** 屏幕显示「听到的原句」和「推荐说法」，手机自动播报推荐的英文。编辑转写并重新获取反馈安排在后续版本。
 3. **重听并自行跟读。** 点小喇叭重播同一段音频。用户可以口头跟读，App 不采集或处理跟读音频。
 4. **练下一句。** 再次按住麦克风按钮，开始练习新的句子。收藏和回顾留作后续功能，先验证单句练习的体验。
 
@@ -77,24 +109,25 @@ Mac 将录音转成 24 kHz 单声道 PCM16，每句建立一次 Realtime 会话�
 
 | 接口 | 约定 |
 | --- | --- |
+| `GET /` | 浏览器打开服务根地址时，返回服务名称和当前状态。 |
 | `GET /healthz` | 检查手机能否访问 Mac 上的服务。 |
 | `POST /v1/practice` | 安卓发送 `multipart/form-data`，含 `request_id` 和 `audio`（AAC/M4A 录音）。成功返回 JSON，含同一个 `request_id`、`original_text`、`recommended_text` 和 `audio_wav_base64`。 |
 
 原型一次处理一句。录音上限暂定 20 秒，上传上限暂定 2 MiB，处理超时暂定 30 秒，真机联调后再调。安卓保留失败的录音供用户点「重试」，正常完成或开始新一句时清理。
 
-局域网 HTTP 仅用于安卓调试版，服务地址手工填写。Mac 从已经配置的私有文件读取 OpenAI 密钥。服务处理完释放本轮录音和结果，日志记录请求编号、错误类型与各段耗时。 [Android 网络安全配置](https://developer.android.com/privacy-and-security/security-config)
+局域网 HTTP 仅用于安卓调试版，服务地址手工填写。Mac 从已经配置的私有文件读取 OpenAI 密钥。服务处理完释放本轮录音和朗读音频，在本机语音记录中保留文字结果。运行日志记录请求编号、错误类型与各段耗时。 [Android 网络安全配置](https://developer.android.com/privacy-and-security/security-config)
 
 ### 开发与验收顺序
 
 1. **准备 Mac 后端。** 在本地实现上传和 WAV 返回，接入已验证的 Realtime，准备三类中英文样本。
 2. **准备安卓调试版。** 做出可填 Mac 地址、按住录音、松手上传、显示结果并播放的调试 APK。
-3. **两端做好后一起进行 Wi-Fi 真机联调。** 用 USB 给现有华为 Android 10 手机安装调试 APK，语音请求通过 Wi-Fi。先在手机上打开 Mac 的 `/healthz`，然后用调试版测试「我刚才说到哪儿了？」、`I very like this book.`、`Could you give me a minute?`，核对原句、推荐句和实际发音。重听播放同一份本地音频，口头跟读期间麦克风关闭。模拟一次连接失败并恢复，记录从松手到出声的耗时。
+3. **两端做好后一起进行 Wi-Fi 真机联调。** 用 USB 给 Android 测试手机安装调试 APK，语音请求通过 Wi-Fi。先在手机上打开 Mac 的 `/healthz`，然后用调试版测试「我刚才说到哪儿了？」、`I very like this book.`、`Could you give me a minute?`，核对原句、推荐句和实际发音。重听播放同一份本地音频，口头跟读期间麦克风关闭。模拟一次连接失败并恢复，记录从松手到出声的耗时。
 4. **完善第一版。** 练习流程稳定后加入转写编辑、简短中文纠错说明和 Launcher 入口。用重启后解锁及按 Home 两个场景验收默认桌面。
 
 ### 真机联调时确认
 
-- **样机。** 用现有华为 Android 10，开启 USB 调试并授权 Mac 安装调试 APK。USB 用于安装，语音请求通过 Wi-Fi。
-- **构建环境。** 复用 Brain Voice 本机已有的 Android SDK（API 35）。当前终端的 `JAVA_HOME` 指向 Java 8，安卓构建时为 OneLine 显式指定已安装的 JDK 17。
+- **样机。** 使用 Android 测试手机，开启 USB 调试并授权 Mac 安装调试 APK。USB 用于安装，语音请求通过 Wi-Fi。
+- **构建环境。** 安装 Android SDK（API 35），并将 `JAVA_HOME` 指向 JDK 17。
 - **局域网。** 真机联调时让 Mac 保持唤醒，使用当前局域网 IP。手机浏览器访问 `/healthz` 成功后，继续测 App 的录音和播放。若访问失败，依次排查 IP 与端口、Mac 监听地址与防火墙、路由器设备隔离。
 
 ## 第一版验收
@@ -105,8 +138,8 @@ Mac 将录音转成 24 kHz 单声道 PCM16，每句建立一次 Realtime 会话�
 - 用 Wi-Fi 直连 Mac 完成练习，记录松手到手机出声的时间。验证 Mac 断线时的提示及恢复后能否继续练习。
 - 加入 Launcher 入口后，能设为默认桌面，重启解锁后显示 OneLine，按 Home 能返回。
 
-当前状态：Mac 已用中英文音频验证 Realtime 的转写与语音回复。现有 JDK 和 Android SDK 可用于构建。安卓端和 Mac 服务待开发，Wi-Fi 连通性随原型集中验收。
+当前状态：Wi-Fi 原型的安卓端和 Mac 服务已实现，调试 APK 已构建。Mac 接口通过模拟 Realtime 的本机测试，覆盖三类表达、转写和回复事件顺序、WAV、错误输入、并发与超时恢复。新代码的真实 Realtime 调用及安卓 Wi-Fi 全流程随真机一起验收。转写编辑、中文解释和 Launcher 入口留到下一阶段。
 
 ## 远程连接备选
 
-腾讯云中转暂缓，等明确有移动数据使用需求时再评估。可复用 Brain Voice 的腾讯云主机，为 OneLine 配独立 HTTPS 入口。Mac 主动建立 WSS 长连接，云端用请求编号转发录音和结果，安卓端继续使用同一接口。部署时单独验证蜂窝网络、Mac 断线重连及端到端耗时。
+腾讯云中转暂缓，等明确有移动数据使用需求时再评估。可为 OneLine 配独立 HTTPS 入口。Mac 主动建立 WSS 长连接，云端用请求编号转发录音和结果，安卓端继续使用同一接口。部署时单独验证蜂窝网络、Mac 断线重连及端到端耗时。
