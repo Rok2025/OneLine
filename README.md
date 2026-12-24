@@ -14,14 +14,16 @@
 
 | 应用 | 适合谁 | 如何安装 |
 | --- | --- | --- |
-| **OneLine Pro 0.2.0** · 蓝色图标 | 想直接在手机上练习，或需要切换多种连接方式 | 目前请[从源码构建](#从源码安装与验证)测试版，尚未发布 0.2.0 APK |
+| **OneLine Pro 0.2.0** · 蓝色图标 | 想直接在手机上练习，或需要切换多种连接方式 | [下载签名 APK](https://github.com/Rok2025/OneLine/releases/download/v0.2.0/OneLine-Pro-v0.2.0.apk) · [v0.2.0 预发布说明和校验文件](https://github.com/Rok2025/OneLine/releases/tag/v0.2.0) |
 | **OneLine 0.1.0** · 绿色图标 | 已在使用 Mac 服务，或希望将 OneLine 设为默认桌面 | 从 [v0.1.0 预发布页](https://github.com/Rok2025/OneLine/releases/tag/v0.1.0) 下载 APK 和 Mac 配置说明 |
 
 两个版本都需要 Android 8.0 及以上。OneLine Pro 的包名是 `cn.rok.oneline.standalone`，原版是 `cn.rok.oneline`。两者可并装，手机端不会自动迁移配置和历史。安装 OneLine Pro 无需卸载原版，也不会改变系统默认桌面。
 
+**已安装 Pro 调试版？** 调试版与预发布 APK 包名相同、签名不同，无法直接覆盖安装。可以继续使用调试版。若要换装，请先自行保存需要的练习文字和配置，卸载 Pro 调试版会清除其本机数据。无需卸载绿色图标的原版 OneLine。
+
 ## OneLine Pro 快速上手
 
-一个 APK 包含三种模式。打开「连接设置」，任选一种，点「保存并使用」。
+一个 APK 包含三种模式。预发布包的 Mac 和授权服务地址均须使用 HTTPS。打开「连接设置」，任选一种，点「保存并使用」。
 
 | 连接方式 | 需要填写 | 录音去向 |
 | --- | --- | --- |
@@ -40,7 +42,7 @@
 - 手机直连需能访问 OpenAI Realtime API，麦克风需支持 24 kHz 录音。应用不提供 API 额度，调用可能产生费用。
 - 各模式独立保存配置。原地址不变时，凭证栏留空可沿用已存值。更换地址需要重新填写。HTTPS 服务的设备令牌至少 24 位，不要把 OpenAI 密钥填入设备令牌栏。
 - 手机使用 Android Keystore 保护本机凭证，应用使用时仍会接触密钥明文。手填密钥只建议用于自己的测试设备。按 [OpenAI 密钥安全建议](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)，向其他人提供服务时请用服务器授权。临时凭证只在内存缓存，有效期剩余不超过 60 秒时在下次建连前刷新。
-- 三种模式均将练习文字保存在 OneLine Pro 本机数据库。Mac 模式也会在 Mac 留存文字。清除应用数据或卸载会删除本机配置与历史。调试包和发布包可能使用不同签名，替换前先检查需要保留的数据。
+- 三种模式均将练习文字保存在 OneLine Pro 本机数据库。Mac 模式也会在 Mac 留存文字。清除应用数据或卸载会删除本机配置与历史。
 
 ## 从源码安装与验证
 

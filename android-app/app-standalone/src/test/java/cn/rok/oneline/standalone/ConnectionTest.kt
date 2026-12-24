@@ -28,7 +28,13 @@ class ConnectionTest {
         assertNull(Profile.parse(Mode.Mac, "https://example.org", local))
         assertNull(Profile.parse(Mode.Direct, "", device))
         assertNull(Profile.parse(Mode.Direct, "https://example.org", local)!!.address)
-        assertNotNull(Profile.parse(Mode.Mac, "http://192.168.2.2:8788", ""))
+        assertNotNull(Profile.parse(Mode.Mac, "https://example.org/oneline", device))
+        assertNull(Profile.parse(Mode.Mac, "http://example.org", device))
+    }
+
+    @Test fun localMacHttpIsDebugOnly() {
+        val localMac = Profile.parse(Mode.Mac, "http://192.168.2.2:8788", device)
+        if (BuildConfig.DEBUG) assertNotNull(localMac) else assertNull(localMac)
     }
 
     @Test fun parseOnlyTemporaryKey() {
